@@ -1466,26 +1466,37 @@ function submitOrder(inputId, successId) {
 
   const now = new Date().toLocaleString('bg-BG');
 
-  emailjs.send('service_pv4vagj', 'template_y6fdkln', {
-    phone: phone,
-    time: now,
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      access_key: '44400c94-481f-48c1-92dc-ce4911adf8c6',
+      subject: '🛒 Нова поръчка — Акумулаторна Водоструйка KRONBERG 36V',
+      phone: phone,
+      product: 'Акумулаторна Водоструйка KRONBERG 36V 10Ah',
+      price: '30.00€',
+      time: now,
+    })
   })
-  .then(() => {
-    // Meta Pixel Purchase event
-    fbq('track', 'Purchase', {
-      value: 30.00,
-      currency: 'EUR',
-      content_name: 'Акумулаторна Водоструйка KRONBERG 36V 10Ah',
-      content_ids: ['64922'],
-      content_type: 'product'
-    });
-
-    document.getElementById(successId).classList.add('show');
-    button.style.display = 'none';
-    document.getElementById(inputId).style.display = 'none';
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (data.success) {
+      fbq('track', 'Purchase', {
+        value: 30.00,
+        currency: 'EUR',
+        content_name: 'Акумулаторна Водоструйка KRONBERG 36V 10Ah',
+        content_ids: ['64922'],
+        content_type: 'product'
+      });
+      document.getElementById(successId).classList.add('show');
+      button.style.display = 'none';
+      document.getElementById(inputId).style.display = 'none';
+    } else {
+      throw new Error('Web3Forms error');
+    }
   })
-  .catch((err) => {
-    console.error('EmailJS error:', err);
+  .catch(function(err) {
+    console.error('Error:', err);
     button.textContent = 'Грешка! Опитай отново.';
     button.disabled = false;
   });
